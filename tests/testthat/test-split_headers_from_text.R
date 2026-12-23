@@ -40,3 +40,24 @@ test_that("long text section are correctly splitted", {
 
   expect_equal(splited, expected_splited)
 })
+
+test_that("heading level counts only leading hashes", {
+  headings_with_hashes <- c(
+    "# Level 1 {#sec-1}",
+    "Body 1",
+    "## Level 2 {#sec-heading-no-2}",
+    "Body 2",
+    "### Level 3 with # inside ##"
+  )
+
+  expect_equal(
+    split_headers_from_text(headings_with_hashes),
+    list(
+      `1-heading-level-1` = "# Level 1 {#sec-1}",
+      `2` = "Body 1",
+      `3-heading-level-2` = "## Level 2 {#sec-heading-no-2}",
+      `4` = "Body 2",
+      `5-heading-level-3` = "### Level 3 with # inside ##"
+    )
+  )
+})
