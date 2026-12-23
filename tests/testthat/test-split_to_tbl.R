@@ -162,3 +162,38 @@ test_that("split_to_tbl can be run from within a Rmd file", {
     )
   )
 })
+
+test_that("split_to_tbl disregards hashes after leading heading hashes", {
+  temp_qmd <- tempfile(fileext = ".qmd")
+  on.exit(unlink(temp_qmd), add = TRUE)
+
+  writeLines(
+    c(
+      "---",
+      "format: html",
+      "---",
+      "# This is a level-1 heading",
+      "",
+      "## This is a level-2 heading",
+      "",
+      "## This is also a level-2 heading with label {#sec-heading-no-2}",
+      "",
+      "### Level-3 heading with # and trailing ##"
+    ),
+    con = temp_qmd
+  )
+
+  tbl_qmd <- split_to_tbl(temp_qmd)
+  heading_rows <- tbl_qmd[tbl_qmd[["type"]] == "heading", ]
+
+  expect_equal(heading_rows[["heading_level"]], c(1, 2, 2, 3))
+  expect_equal(
+    heading_rows[["heading"]],
+    c(
+      "This is a level-1 heading",
+      "This is a level-2 heading",
+      "This is also a level-2 heading with label {#sec-heading-no-2}",
+      "Level-3 heading with # and trailing ##"
+    )
+  )
+})

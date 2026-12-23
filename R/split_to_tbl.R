@@ -218,7 +218,7 @@ split_headers_from_text <- function(the_text) {
   which_header <- grep("^#", the_text)
   which_level <-
     sapply(the_text[which_header], function(x) {
-      nchar(gsub("[^#]", "", x))
+      nchar(sub("[^#].*", "", x))
     })
   if (length(which_header) != 0) {
     new_group[which_header] <- TRUE
